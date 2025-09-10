@@ -1,0 +1,33 @@
+---
+
+
+- name: Deploy broker | tear down existing docker stack services
+  community.docker.docker_compose_v2:
+    project_src: "{{ kafka_docker_stack_directory }}"
+    files: 
+      - "{{ kafka_docker_stack_compose_file }}"
+    env_files: 
+      - env
+    state: absent
+    services:
+      - broker
+
+
+- name: Deploy broker | deploy docker compose stack services
+  community.docker.docker_compose_v2:
+    project_src: "{{ kafka_docker_stack_directory }}"
+    files: 
+      - "{{ kafka_docker_stack_compose_file }}"
+    env_files: 
+      - env
+    services:
+      - broker
+  register: output
+
+
+- name: Deploy broker | verify that services are running
+  ansible.builtin.assert:
+    that:
+      - "output.containers[0].State == 'running'"
+    fail_msg: "containers could not start"
+    success_msg: "containers started"

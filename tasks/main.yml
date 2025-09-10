@@ -1,0 +1,28 @@
+---
+
+
+- name: Copy docker stack files
+  include_tasks: copy_stack.yml
+
+
+- name: Get facts
+  include_tasks: get_facts.yml
+
+
+- name: Copy env file
+  include_tasks: copy_env.yml
+
+
+- name: Deploy broker node
+  include_tasks: deploy_broker.yml
+  when: broker is defined and broker
+
+
+- name: Deploy controller node
+  include_tasks: deploy_controller.yml
+  when: controller is defined and controller
+
+
+- name: Deploy kafbat_ui
+  include_tasks: deploy_kafbat_ui.yml
+  when: kafbat_ui is defined and kafbat_ui

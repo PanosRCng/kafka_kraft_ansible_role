@@ -1,0 +1,48 @@
+---
+
+ansible_user: default_ansible_user
+
+docker_user: default_docker_user
+
+kafka_docker_stack_directory: "/home/default/docker_stacks/kafka_docker_stack"
+
+kafka_docker_stack_compose_file: "kafka.yml"
+
+
+kafka_hostname: "{{ inventory_hostname }}"
+
+kafka_network_subnet: "172.17.0.0/24"
+kafka_network_gateway: "172.17.0.1"
+
+kafka_cluster_id: "example_kafka_cluster_id"
+kafka_cluster_name: "example_kafka_cluster_name"
+
+kafka_controller_quorum_voters: "{{ kafka_controller_node_id }}@{{ inventory_hostname }}:9093"
+
+kafka_controller_node_id: 2
+kafka_controller_port: 9093
+kafka_controller_data_directory: "{{ kafka_docker_stack_directory }}/stack_data/controller/k_data/"
+kafka_controller_logs_directory: "{{ kafka_docker_stack_directory }}/stack_data/controller/k_logs/"
+
+kafka_broker_node_id: 1
+kafka_broker_external_port: 9092
+kafka_broker_data_directory: "{{ kafka_docker_stack_directory }}/stack_data/broker/k_data/"
+kafka_broker_logs_directory: "{{ kafka_docker_stack_directory }}/stack_data/broker/k_logs/"
+
+kafka_default_replication_factor: 1
+kafka_offsets_topic_replication_factor: 1
+kafka_transaction_state_log_replication_factor: 1
+kafka_transaction_state_log_min_isr: 1
+kafka_group_initial_rebalance_delay_ms: 0
+
+kafka_message_max_bytes: 10485760
+
+#(!) not used, we use ms
+kafka_log_retention_hours: 24
+
+kafka_log_retention_ms: 900000
+kafka_heap_opts: -Xmx1G -Xms1G
+kafka_log_dirs: "/tmp/kafka-logs"
+
+kafka_jmx_port: 9999
+kafbat_ui_port: 8086

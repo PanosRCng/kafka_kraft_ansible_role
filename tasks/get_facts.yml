@@ -1,0 +1,147 @@
+---
+
+- name: Get Facts | set fact kafka_controller_node_id
+  set_fact:
+      kafka_controller_node_id: "{{ controller.kafka_node_id }}"
+  when: "controller is defined"
+
+- name: Get Facts | show kafka_controller_node_id
+  debug:
+      msg: "{{ kafka_controller_node_id }}"
+  when: "controller is defined"
+
+
+- name: Get Facts | set fact kafka_broker_node_id
+  set_fact:
+      kafka_broker_node_id: "{{ broker.kafka_node_id }}"
+  when: "broker is defined"
+
+- name: Get Facts | show kafka_broker_node_id
+  debug:
+      msg: "{{ kafka_broker_node_id }}"
+  when: "broker is defined"
+
+
+- name: Get Facts | set fact controller hosts
+  set_fact:
+    controller_hosts: "{{ controller_hosts|default([]) +
+      [
+        {
+          'host': item,
+          'port': kafka_controller_port,
+          'node_id': hostvars[item]['controller']['kafka_node_id']
+        }
+      ]
+    }}"
+  loop: "{{ groups['kafka'] }}"
+  when: "hostvars[item]['controller'] is defined"
+
+
+- name: Get Facts | set fact kafka_controller_quorum_voters_list
+  set_fact:
+    kafka_controller_quorum_voters_list: "{{ kafka_controller_quorum_voters_list|default([]) +
+      [
+        item.node_id|string + '@' + item.host + ':' + item.port|string
+      ]
+    }}"
+  loop: "{{ controller_hosts }}"
+
+
+- name: Get Facts | set fact kafka_controller_quorum_voters
+  set_fact:
+    kafka_controller_quorum_voters: "{{ kafka_controller_quorum_voters_list | join(',') }}"
+
+
+- name: Get Facts | show controllers
+  debug:
+      msg: "{{ kafka_controller_quorum_voters }}"
+
+
+- name: Get Facts | set fact brokers hosts
+  set_fact:
+    brokers_hosts: "{{ brokers_hosts|default([]) +
+      [
+        {
+          'host': item,
+          'port': kafka_broker_external_port,
+          'node_id': hostvars[item]['broker']['kafka_node_id']
+        }
+      ]
+    }}"
+  loop: "{{ groups['kafka'] }}"
+  when: "hostvars[item]['broker'] is defined"
+
+
+- name: Get Facts | set fact kafka_clusters_0_bootstrapservers_list
+  set_fact:
+    kafka_clusters_0_bootstrapservers_list: "{{ kafka_clusters_0_bootstrapservers_list|default([]) +
+      [
+        item.host + ':' + item.port|string
+      ]
+    }}"
+  loop: "{{ brokers_hosts }}"
+
+
+- name: Get Facts | set fact kafka_clusters_0_bootstrapservers
+  set_fact:
+    kafka_clusters_0_bootstrapservers: "{{ kafka_clusters_0_bootstrapservers_list | join(',') }}"
+
+
+- name: Get Facts | show kafka_clusters_0_bootstrapservers
+  debug:
+      msg: "{{ kafka_clusters_0_bootstrapservers }}"
+
+
+- name: Get Facts | set fact nodes_number
+  set_fact:
+      nodes_number: "{{ controller_hosts | length }}"
+  when: "controller is defined"
+
+- name: Get Facts | set fact nodes_number
+  set_fact:
+      nodes_number: "{{ brokers_hosts | length }}"
+  when: "broker is defined"
+
+
+- set_fact: nodes_number=1
+  when: nodes_number is undefined
+
+
+- name: Get Facts | set fact kafka_default_replication_factor
+  set_fact:
+    kafka_default_replication_factor: "{{ nodes_number }}"
+
+
+- name: Get Facts | show kafka_default_replication_factor
+  debug:
+      msg: "{{ kafka_default_replication_factor }}"
+
+
+- name: Get Facts | set fact kafka_offsets_topic_replication_factor
+  set_fact:
+    kafka_offsets_topic_replication_factor: "{{ nodes_number }}"
+
+
+- name: Get Facts | show kafka_offsets_topic_replication_factor
+  debug:
+      msg: "{{ kafka_offsets_topic_replication_factor }}"
+
+
+- name: Get Facts | set fact kafka_translation_state_log_replication_factor
+  set_fact:
+    kafka_translation_state_log_replication_factor: "{{ nodes_number }}"
+
+
+- name: Get Facts | show kafka_translation_state_log_replication_factor
+  debug:
+      msg: "{{ kafka_translation_state_log_replication_factor }}"
+
+
+- name: Get Facts | set fact kafka_transaction_state_log_min_isr
+  set_fact:
+    kafka_transaction_state_log_min_isr: "{{ nodes_number -1 }}"
+  when: nodes_number | length > 1
+
+- name: Get Facts | show kafka_transaction_state_log_min_isr
+  debug:
+      msg: "{{ kafka_transaction_state_log_min_isr }}"
